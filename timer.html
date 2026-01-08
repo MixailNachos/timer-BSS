@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Продвинутые таймеры + Грибы BSS (иконки + звуки)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050510;
+      --bg-alt: #11111f;
+      --bg-panel: #151526;
+      --bg-panel-alt: #191932;
+      --accent: #8ab4ff;
+      --accent-soft: rgba(138, 180, 255, 0.2);
+      --accent-strong: rgba(138, 180, 255, 0.5);
+      --text: #f5f6ff;
+      --text-muted: #babbd6;
+      --danger: #ff6b81;
+      --danger-soft: rgba(255, 107, 129, 0.18);
+      --border: rgba(255, 255, 255, 0.06);
+      --shadow-soft: 0 0 40px rgba(0, 0, 0, 0.6);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --transition-fast: 0.15s ease;
+      --transition-med: 0.25s ease;
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #181831 0, #050510 45%, #000 100%);
+      color: var(--text);
+      font-family: var(--font-main);
+      min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+      color-scheme: dark;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1200px;
+      background: linear-gradient(135deg, rgba(10, 10, 25, 0.96), rgba(5, 5, 18, 0.98));
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8);
+      padding: 18px 20px 20px;
+      display: flex;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        flex-direction: column;
+        padding: 14px;
+      }
+    }
+
+    .left-column {
+      flex: 2.3;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .right-column {
+      flex: 1.7;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 6px;
+      border-radius: 18px;
+      background: radial-gradient(circle at top left, #303064, #151526 50%, #080815);
+      box-shadow: 0 0 30px rgba(30, 30, 80, 0.8);
+      border: 1px solid rgba(138, 180, 255, 0.35);
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .title-badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 255, 153, 0.12);
+      border: 1px solid rgba(0, 255, 153, 0.4);
+      color: #b5ffe0;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(20, 20, 40, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .chip strong {
+      color: var(--accent);
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #1c1c35, #121226);
+      color: var(--text);
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background var(--transition-fast), transform var(--transition-fast),
+        box-shadow var(--transition-fast), border-color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: linear-gradient(135deg, #232344, #151530);
+      transform: translateY(-1px);
+      box-shadow: 0 0 12px rgba(138, 180, 255, 0.35);
+      border-color: var(--accent-strong);
+    }
+
+    .btn-primary {
+      background: radial-gradient(circle at top left, #4b6fff, #2740a8);
+      border-color: rgba(138, 180, 255, 0.75);
+      box-shadow: 0 0 16px rgba(138, 180, 255, 0.7);
+    }
+
+    .btn-primary:hover {
+      background: radial-gradient(circle at top left, #6686ff, #324ccc);
+    }
+
+    .btn-ghost {
+      background: rgba(10, 10, 24, 0.8);
+    }
+
+    .btn-icon {
+      padding: 4px 7px;
+      border-radius: 999px;
+      min-width: 0;
+      line-height: 1;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(255, 107, 129, 0.6);
+      color: #ffe6eb;
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 107, 129, 0.3);
+    }
+
+    .card {
+      background: radial-gradient(circle at top, rgba(40, 40, 70, 0.4), rgba(10, 10, 20, 0.98));
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      padding: 10px 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .muted {
+      color: var(--text-muted);
+    }
+
+    .accent {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(138, 180, 255, 0.15);
+      border: 1px solid rgba(138, 180, 255, 0.5);
+      font-size: 0.7rem;
+    }
+
+    .sections-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .section-card {
+      background: linear-gradient(145deg, rgba(18, 18, 40, 0.95), rgba(10, 10, 24, 0.98));
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-meta {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .timer-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 0.9fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at top left, rgba(40, 40, 80, 0.55), rgba(15, 15, 35, 0.9));
+      border: 1px solid rgba(120, 120, 200, 0.45);
+    }
+
+    @media (max-width: 800px) {
+      .timer-row {
+        grid-template-columns: auto minmax(0, 1.5fr) minmax(0, 1.1fr);
+        grid-template-rows: auto auto;
+      }
+
+      .timer-actions {
+        grid-column: 2 / -1;
+        justify-content: flex-start;
+        margin-top: 4px;
+      }
+    }
+
+    .timer-icon-wrapper {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(15, 15, 30, 0.9);
+      border: 1px solid rgba(120, 120, 200, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-icon-wrapper img {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    .timer-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .timer-name {
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .timer-label-pill {
+      font-size: 0.66rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(0, 255, 153, 0.12);
+      border: 1px solid rgba(0, 255, 153, 0.4);
+      color: #b5ffe0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .timer-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .timer-countdown {
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono",
+        "Courier New", monospace;
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-align: center;
+    }
+
+    .timer-status {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .timer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .badge-cyclic {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(0, 200, 255, 0.15);
+      border: 1px solid rgba(0, 200, 255, 0.5);
+      color: #a7f3ff;
+    }
+
+    .badge-once {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 180, 0, 0.15);
+      border: 1px solid rgba(255, 180, 0, 0.6);
+      color: #ffe7a3;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .backdrop.visible {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: radial-gradient(circle at top, #282850, #060612 60%);
+      border-radius: 18px;
+      border: 1px solid rgba(138, 180, 255, 0.7);
+      box-shadow: 0 0 40px rgba(138, 180, 255, 0.5);
+      padding: 14px 16px 12px;
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(0.96);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .field-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .field-row > div {
+      flex: 1;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      background: rgba(20, 20, 40, 0.95);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 5px 8px;
+      color: var(--text);
+      font-size: 0.8rem;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast);
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: rgba(138, 180, 255, 0.9);
+      box-shadow: 0 0 0 1px rgba(138, 180, 255, 0.65);
+      background: radial-gradient(circle at top left, rgba(70, 70, 120, 0.6), rgba(10, 10, 30, 0.95));
+    }
+
+    input[type="checkbox"] {
+      accent-color: #4b6fff;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    small {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .icon-chooser {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+      gap: 6px;
+    }
+
+    .icon-option {
+      border-radius: 10px;
+      padding: 4px;
+      background: rgba(10, 10, 30, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    }
+
+    .icon-option img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #000;
+    }
+
+    .icon-option span {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .icon-option.selected {
+      border-color: rgba(138, 180, 255, 0.9);
+      box-shadow: 0 0 12px rgba(138, 180, 255, 0.8);
+      transform: translateY(-1px);
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(80, 80, 120, 0.6);
+      border-radius: 999px;
+    }
+
+    #mushroom-panel {
+      background: radial-gradient(circle at top, rgba(40, 50, 90, 0.9), #050514);
+      border-radius: 18px;
+      border: 1px solid rgba(138, 180, 255, 0.55);
+      box-shadow: 0 0 45px rgba(88, 120, 255, 0.6);
+      padding: 12px 12px 10px;
+    }
+
+    #mushroom-panel .card-header {
+      border-bottom-color: rgba(138, 180, 255, 0.4);
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+    }
+
+    .mushroom-tagline {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .mushroom-countdowns {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .mushroom-count-item {
+      background: radial-gradient(circle at top left, rgba(50, 70, 140, 0.85), rgba(15, 15, 40, 0.95));
+      border-radius: 12px;
+      border: 1px solid rgba(138, 180, 255, 0.7);
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mushroom-count-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .mushroom-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #dbe6ff;
+    }
+
+    .mushroom-time {
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono",
+        "Courier New", monospace;
+      font-size: 0.96rem;
+      letter-spacing: 0.16em;
+    }
+
+    .mushroom-next-spawn {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .settings-group {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(120, 140, 200, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .settings-group h3 {
+      margin: 0;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .field.inline {
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field.inline label {
+      margin: 0;
+    }
+
+    .field.two-column {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    #ai-info-panel {
+      margin-top: 6px;
+      background: linear-gradient(135deg, rgba(40, 40, 60, 0.9), rgba(20, 20, 30, 0.95));
+      border-radius: 14px;
+      border: 1px solid rgba(120, 120, 200, 0.45);
+      box-shadow: 0 0 18px rgba(40, 40, 120, 0.55);
+    }
+
+    #ai-info-panel .card-header {
+      border-bottom: 1px solid rgba(120, 120, 200, 0.4);
+      padding: 6px 10px;
+      margin-bottom: 4px;
+    }
+
+    #ai-info-panel .card-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    #ai-info-panel .card-body {
+      padding: 4px 10px 8px;
+      font-size: 0.78rem;
+    }
+
+    #ai-info-panel .muted {
+      margin: 2px 0;
+      color: rgba(220, 220, 255, 0.8);
+    }
+
+    #ai-info-panel .accent {
+      color: #8ab4ff;
+      font-weight: 600;
+    }
+
+    .footer-note {
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Вторая модалка: настройки таймера (иконки + звуки) */
+    .modal-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0 0 6px;
+    }
+
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+
+    .sound-block {
+      background: rgba(10, 10, 30, 0.9);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sound-block-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Левая колонка -->
+    <div class="left-column">
+      <header class="app-header">
+        <div class="title-block">
+          <h1>
+            BSS Multi‑Timers
+            <span class="title-badge">Custom + Mushrooms</span>
+          </h1>
+          <p class="subtitle">
+            Таймеры по секциям с иконками боссов и кастомными звуками + отсчёт до грибов Bee Swarm Simulator.
+          </p>
+        </div>
+        <div class="header-actions">
+          <div class="chip"><strong>Автосохранение</strong> в браузере</div>
+          <button class="btn btn-primary" id="addSectionBtn">+ Секция</button>
+        </div>
+      </header>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Секции и таймеры</h2>
+          <button class="btn btn-ghost btn-icon" id="addTimerGlobalBtn" title="Добавить таймер в выбранную секцию">
+            + Таймер
+          </button>
+        </div>
+        <div class="card-body">
+          <p class="muted" style="margin-bottom:6px;">
+            У каждого таймера теперь есть:
+            иконка босса (или своя картинка) и отдельные звуки на старт и завершение.
+          </p>
+          <div class="sections-container" id="sectionsContainer"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Правая колонка -->
+    <div class="right-column">
+      <section id="mushroom-panel" class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Грибы Bee Swarm Simulator</h2>
+            <div class="mushroom-tagline">
+              Отсчёт до ближайших спавнов в <span class="accent">:15</span> и
+              <span class="accent">:45</span> каждой часы с оповещениями.
+            </div>
+          </div>
+          <span class="pill">Онлайн отсчёт</span>
+        </div>
+
+        <div class="card-body">
+          <div class="mushroom-countdowns">
+            <div class="mushroom-count-item">
+              <div class="mushroom-count-header">
+                <span class="mushroom-label">Следующий грибной спавн</span>
+              </div>
+              <div class="mushroom-time" id="mushroomMainCountdown">--:--:--</div>
+              <div class="mushroom-next-spawn" id="mushroomNextSpawnText">
+                Определение ближайшего спавна...
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>Звук на спавн</h3>
+            <div class="field">
+              <label>Звук при начале грибов</label>
+              <input type="file" id="mushroomSpawnSoundFile" accept="audio/*" />
+              <input type="text" id="mushroomSpawnSoundUrl" placeholder="или URL звука" />
+              <small>Выберите файл или вставьте ссылку на звук, который будет играть в момент спавна.</small>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>Предупреждение до спавна</h3>
+
+            <div class="field inline">
+              <label>
+                <input type="checkbox" id="mushroomPreAlertEnabled" checked />
+                Включить оповещение до спавна
+              </label>
+            </div>
+
+            <div class="field two-column">
+              <div>
+                <label for="mushroomPreAlertMinutes">За сколько до спавна</label>
+                <input type="number" id="mushroomPreAlertMinutes" min="0" value="1" />
+                <small>минут</small>
+              </div>
+              <div>
+                <label for="mushroomPreAlertSeconds">и секунд</label>
+                <input type="number" id="mushroomPreAlertSeconds" min="0" max="59" value="0" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Звук за N минут/секунд до спавна</label>
+              <input type="file" id="mushroomPreAlertSoundFile" accept="audio/*" />
+              <input type="text" id="mushroomPreAlertSoundUrl" placeholder="или URL звука" />
+              <small>Например, оповещение за 1 минуту до начала грибов.</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="ai-info-panel" class="card">
+        <div class="card-header">
+          <h2 class="card-title">Информация о проекте</h2>
+        </div>
+        <div class="card-body">
+          <p class="muted">
+            Интерфейс таймеров, иконки боссов и логика грибных спавнов собраны с помощью ИИ под задачу Bee Swarm Simulator.
+          </p>
+          <p class="muted">
+            Исходный промпт для ИИ был написан админом телеграм‑канала
+            <span class="accent">@Nachosia_base</span>.
+          </p>
+          <p class="muted">
+            Все доработки, кастомные звуки и визуал адаптированы под запросы автора и сообщества.
+          </p>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        Совет: добавь страницу на главный экран/рабочий стол, чтобы использовать как приложение.
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка создания таймера -->
+  <div class="backdrop" id="timerModalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Новый таймер</h2>
+          <p class="modal-subtitle">Название, длительность, иконка босса.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon" id="closeTimerModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="timerNameInput">Название таймера</label>
+          <input type="text" id="timerNameInput" placeholder="Например: King Beetle, Tunnel Bear" />
+        </div>
+
+        <div class="field">
+          <label for="timerDescriptionInput">Описание (необязательно)</label>
+          <input type="text" id="timerDescriptionInput" placeholder="Краткий комментарий/заметка" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="timerDaysInput">Дни</label>
+            <input type="number" id="timerDaysInput" min="0" value="0" />
+          </div>
+          <div class="field">
+            <label for="timerHoursInput">Часы</label>
+            <input type="number" id="timerHoursInput" min="0" max="999" value="0" />
+          </div>
+          <div class="field">
+            <label for="timerMinutesInput">Минуты</label>
+            <input type="number" id="timerMinutesInput" min="0" max="59" value="0" />
+          </div>
+          <div class="field">
+            <label for="timerSecondsInput">Секунды</label>
+            <input type="number" id="timerSecondsInput" min="0" max="59" value="0" />
+          </div>
+        </div>
+
+        <div class="field inline">
+          <label>
+            <input type="checkbox" id="timerIsCyclicInput" />
+            Повторять по кругу
+          </label>
+        </div>
+
+        <div class="field">
+          <label>Иконка таймера (босс или своя картинка)</label>
+          <div class="icon-chooser" id="timerIconChooser">
+            <div class="icon-option" data-url="https://static.wikia.nocookie.net/bee-swarm-simulator/images/1/13/King_Beetle.png/revision/latest?cb=20200819021637">
+              <img src="https://static.wikia.nocookie.net/bee-swarm-simulator/images/1/13/King_Beetle.png/revision/latest?cb=20200819021637" alt="King Beetle" />
+              <span>King Beetle</span>
+            </div>
+            <div class="icon-option" data-url="https://static.wikia.nocookie.net/bee-swarm-simulator/images/2/27/TunnelBear.png/revision/latest?cb=20240531053126">
+              <img src="https://static.wikia.nocookie.net/bee-swarm-simulator/images/2/27/TunnelBear.png/revision/latest?cb=20240531053126" alt="Tunnel Bear" />
+              <span>Tunnel Bear</span>
+            </div>
+            <div class="icon-option" data-url="https://static.wikia.nocookie.net/bee-swarm-simulator/images/e/ee/Coconut_Crab_GeplagtesSkelett.png/revision/latest?cb=20231128061002">
+              <img src="https://static.wikia.nocookie.net/bee-swarm-simulator/images/e/ee/Coconut_Crab_GeplagtesSkelett.png/revision/latest?cb=20231128061002" alt="Coconut Crab" />
+              <span>Coconut Crab</span>
+            </div>
+            <div class="icon-option" data-url="https://static.wikia.nocookie.net/bee-swarm-simulator/images/6/60/Partymosquito.png/revision/latest?cb=20230402142236">
+              <img src="https://static.wikia.nocookie.net/bee-swarm-simulator/images/6/60/Partymosquito.png/revision/latest?cb=20230402142236" alt="Partymosquito" />
+              <span>Robo Party</span>
+            </div>
+            <div class="icon-option" data-url="https://static.wikia.nocookie.net/bee-swarm-simulator/images/1/13/Stick_Bug.png/revision/latest?cb=20210622231112">
+              <img src="https://static.wikia.nocookie.net/bee-swarm-simulator/images/1/13/Stick_Bug.png/revision/latest?cb=20210622231112" alt="Stick Bug" />
+              <span>Stick Bug</span>
+            </div>
+          </div>
+          <small>Кликни по картинке, чтобы выбрать. Ниже можно указать свой URL.</small>
+        </div>
+
+        <div class="field">
+          <label for="timerCustomIconUrlInput">Свой URL иконки (приоритетнее выбора выше)</label>
+          <input type="text" id="timerCustomIconUrlInput" placeholder="https://..." />
+          <small>Если заполнено, будет использоваться именно эта картинка.</small>
+        </div>
+
+        <div class="field">
+          <label for="timerSectionSelect">Секция</label>
+          <select id="timerSectionSelect"></select>
+          <small>Таймер будет добавлен в выбранный раздел.</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="cancelTimerModalBtn">Отмена</button>
+        <button class="btn btn-primary" id="saveTimerModalBtn">Создать таймер</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка настроек таймера (иконка + звуки) -->
+  <div class="backdrop" id="timerSettingsBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Настройки таймера</h2>
+          <p class="modal-subtitle">Иконка и кастомные звуки.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon" id="closeTimerSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Иконка</label>
+          <div class="icon-chooser" id="timerSettingsIconChooser">
+            <!-- те же 5 картинок -->
+            <div class="icon-option" data-url="https://static.wikia.nocookie.net/bee-swarm-simulator/images/1/13/King_Beetle.png/revision/latest?cb=20200819021637">
+              <img src="https://static.wikia.nocookie.net/bee-swarm-simulator/images/1/13/King_Beetle.png/revision/latest?cb=20200819021637" alt="King Beetle" />
+              <span>King Beetle</span>
+            </div>
+            <div class="icon-option" data-url="https://static.wikia.nocookie.net/bee-swarm-simulator/images/2/27/TunnelBear.png/revision/latest?cb=20240531053126">
+              <img src="https://static.wikia.nocookie.net/bee-swarm-simulator/images/2/27/TunnelBear.png/revision/latest?cb=20240531053126" alt="Tunnel Bear" />
+              <span>Tunnel Bear</span>
+            </div>
+            <div class="icon-option" data-url="https://static.wikia.nocookie.net/bee-swarm-simulator/images/e/ee/Coconut_Crab_GeplagtesSkelett.png/revision/latest?cb=20231128061002">
+              <img src="https://static.wikia.nocookie.net/bee-swarm-simulator/images/e/ee/Coconut_Crab_GeplagtesSkelett.png/revision/latest?cb=20231128061002" alt="Coconut Crab" />
+              <span>Coconut Crab</span>
+            </div>
+            <div class="icon-option" data-url="https://static.wikia.nocookie.net/bee-swarm-simulator/images/6/60/Partymosquito.png/revision/latest?cb=20230402142236">
+              <img src="https://static.wikia.nocookie.net/bee-swarm-simulator/images/6/60/Partymosquito.png/revision/latest?cb=20230402142236" alt="Partymosquito" />
+              <span>Partymosquito</span>
+            </div>
+            <div class="icon-option" data-url="https://static.wikia.nocookie.net/bee-swarm-simulator/images/1/13/Stick_Bug.png/revision/latest?cb=20210622231112">
+              <img src="https://static.wikia.nocookie.net/bee-swarm-simulator/images/1/13/Stick_Bug.png/revision/latest?cb=20210622231112" alt="Stick Bug" />
+              <span>Stick Bug</span>
+            </div>
+          </div>
+          <small>Выбери одну из стандартных иконок, либо задай свою по URL ниже.</small>
+        </div>
+
+        <div class="field">
+          <label for="timerSettingsCustomIconUrl">Свой URL иконки</label>
+          <input type="text" id="timerSettingsCustomIconUrl" placeholder="https://..." />
+        </div>
+
+        <div class="sound-grid">
+          <div class="sound-block">
+            <div class="sound-block-title">Звук на старт таймера</div>
+            <div class="field">
+              <label>Файл</label>
+              <input type="file" id="timerStartSoundFile" accept="audio/*" />
+            </div>
+            <div class="field">
+              <label>URL</label>
+              <input type="text" id="timerStartSoundUrl" placeholder="https://..." />
+              <small>Если указан URL, он имеет приоритет над файлом.</small>
+            </div>
+          </div>
+
+          <div class="sound-block">
+            <div class="sound-block-title">Звук при окончании таймера</div>
+            <div class="field">
+              <label>Файл</label>
+              <input type="file" id="timerEndSoundFile" accept="audio/*" />
+            </div>
+            <div class="field">
+              <label>URL</label>
+              <input type="text" id="timerEndSoundUrl" placeholder="https://..." />
+              <small>Проигрывается, когда таймер доходит до 0.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="cancelTimerSettingsBtn">Отмена</button>
+        <button class="btn btn-primary" id="saveTimerSettingsBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*********** МОДЕЛЬ ДАННЫХ ***********/
+    let sections = [];
+    let selectedSectionId = null;
+
+    const defaultMushroomSettings = {
+      spawnSoundSrc: null,
+      spawnSoundVolume: 1,
+      preAlertEnabled: true,
+      preAlertMinutes: 1,
+      preAlertSeconds: 0,
+      preAlertSoundSrc: null,
+      preAlertSoundVolume: 1
+    };
+
+    let mushroomSettings = structuredClone(defaultMushroomSettings);
+    let mushroomSpawnAudio = null;
+    let mushroomPreAlertAudio = null;
+    let lastTimeUntilSpawnMs = null;
+    let preAlertPlayedForSpawnTs = null;
+
+    const STORAGE_KEY_SECTIONS = "bss_multi_timers_sections_v2_icons_sounds";
+    const STORAGE_KEY_MUSHROOM = "bss_mushroom_settings_v1";
+
+    const BOSS_ICONS = {
+      kingBeetle: "https://static.wikia.nocookie.net/bee-swarm-simulator/images/1/13/King_Beetle.png/revision/latest?cb=20200819021637",
+      tunnelBear: "https://static.wikia.nocookie.net/bee-swarm-simulator/images/2/27/TunnelBear.png/revision/latest?cb=20240531053126",
+      coconutCrab: "https://static.wikia.nocookie.net/bee-swarm-simulator/images/e/ee/Coconut_Crab_GeplagtesSkelett.png/revision/latest?cb=20231128061002",
+      partymosquito: "https://static.wikia.nocookie.net/bee-swarm-simulator/images/6/60/Partymosquito.png/revision/latest?cb=20230402142236",
+      stickBug: "https://static.wikia.nocookie.net/bee-swarm-simulator/images/1/13/Stick_Bug.png/revision/latest?cb=20210622231112"
+    };
+
+    const audioCache = new Map(); // key -> Audio
+
+    /*********** УТИЛИТЫ ***********/
+    function generateId() {
+      return Math.random().toString(36).slice(2, 11);
+    }
+
+    function formatDuration(ms) {
+      if (ms <= 0) return "00:00:00";
+      let totalSeconds = Math.floor(ms / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      totalSeconds %= 3600;
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      const h = String(hours).padStart(2, "0");
+      const m = String(minutes).padStart(2, "0");
+      const s = String(seconds).padStart(2, "0");
+      return h + ":" + m + ":" + s;
+    }
+
+    function getAudio(src) {
+      if (!src) return null;
+      if (audioCache.has(src)) return audioCache.get(src);
+      const a = new Audio(src);
+      audioCache.set(src, a);
+      return a;
+    }
+
+    function playSound(src) {
+      if (!src) return;
+      try {
+        const a = getAudio(src);
+        if (!a) return;
+        a.currentTime = 0;
+        a.play();
+      } catch (e) {
+        console.error("Ошибка проигрывания звука", e);
+      }
+    }
+
+    function getNextMushroomSpawn(now) {
+      const n = new Date(now.getTime());
+      let minute = n.getMinutes();
+      let targetMinute;
+
+      if (minute < 15) targetMinute = 15;
+      else if (minute < 45) targetMinute = 45;
+      else {
+        targetMinute = 15;
+        n.setHours(n.getHours() + 1);
+      }
+
+      n.setMinutes(targetMinute, 0, 0);
+      const nextSpawnTime = n;
+      const timeUntilMs = nextSpawnTime.getTime() - now.getTime();
+
+      return { nextSpawnTime, timeUntilMs };
+    }
+
+    /*********** LOCALSTORAGE ***********/
+    function saveAll() {
+      localStorage.setItem(STORAGE_KEY_SECTIONS, JSON.stringify(sections));
+      saveMushroomSettings();
+    }
+
+    function loadAll() {
+      const raw = localStorage.getItem(STORAGE_KEY_SECTIONS);
+      if (raw) {
+        try {
+          sections = JSON.parse(raw);
+        } catch (e) {
+          console.error("Ошибка парсинга секций", e);
+          sections = [];
+        }
+      }
+
+      if (sections.length === 0) {
+        const defaultSection = {
+          id: generateId(),
+          name: "Основной",
+          createdAt: Date.now(),
+          timers: []
+        };
+        sections.push(defaultSection);
+        selectedSectionId = defaultSection.id;
+      } else {
+        selectedSectionId = sections[0].id;
+      }
+
+      loadMushroomSettings();
+    }
+
+    function saveMushroomSettings() {
+      const settings = {
+        spawnSoundSrc: mushroomSettings.spawnSoundSrc,
+        spawnSoundVolume: mushroomSettings.spawnSoundVolume,
+        preAlertEnabled: mushroomSettings.preAlertEnabled,
+        preAlertMinutes: mushroomSettings.preAlertMinutes,
+        preAlertSeconds: mushroomSettings.preAlertSeconds,
+        preAlertSoundSrc: mushroomSettings.preAlertSoundSrc,
+        preAlertSoundVolume: mushroomSettings.preAlertSoundVolume
+      };
+      localStorage.setItem(STORAGE_KEY_MUSHROOM, JSON.stringify(settings));
+    }
+
+    function loadMushroomSettings() {
+      const raw = localStorage.getItem(STORAGE_KEY_MUSHROOM);
+      if (!raw) {
+        mushroomSettings = structuredClone(defaultMushroomSettings);
+        syncMushroomUI();
+        loadMushroomSounds();
+        return;
+      }
+      try {
+        const data = JSON.parse(raw);
+        mushroomSettings = Object.assign(structuredClone(defaultMushroomSettings), data);
+      } catch (e) {
+        console.error("Ошибка парсинга настроек грибов", e);
+        mushroomSettings = structuredClone(defaultMushroomSettings);
+      }
+      syncMushroomUI();
+      loadMushroomSounds();
+    }
+
+    /*********** РЕНДЕР СЕКЦИЙ/ТАЙМЕРОВ ***********/
+    const sectionsContainer = document.getElementById("sectionsContainer");
+    const timerSectionSelect = document.getElementById("timerSectionSelect");
+
+    function renderSections() {
+      sectionsContainer.innerHTML = "";
+
+      sections.forEach((section) => {
+        const sectionEl = document.createElement("div");
+        sectionEl.className = "section-card";
+
+        const isSelected = section.id === selectedSectionId;
+
+        const headerEl = document.createElement("div");
+        headerEl.className = "section-header";
+
+        const leftEl = document.createElement("div");
+        const titleEl = document.createElement("div");
+        titleEl.className = "section-title";
+        titleEl.innerHTML =
+          "<span>" +
+          section.name +
+          "</span>" +
+          (isSelected
+            ? '<span class="pill" style="font-size:0.68rem;">Текущая</span>'
+            : "");
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "section-meta";
+        metaEl.textContent = "Таймеров: " + section.timers.length;
+
+        leftEl.appendChild(titleEl);
+        leftEl.appendChild(metaEl);
+
+        const rightEl = document.createElement("div");
+        rightEl.style.display = "flex";
+        rightEl.style.alignItems = "center";
+        rightEl.style.gap = "4px";
+
+        const selectBtn = document.createElement("button");
+        selectBtn.className = "btn btn-ghost btn-icon";
+        selectBtn.textContent = "✔";
+        selectBtn.title = "Сделать секцию активной для новых таймеров";
+        selectBtn.onclick = () => {
+          selectedSectionId = section.id;
+          renderSections();
+          fillTimerModalSectionSelect();
+        };
+
+        const addTimerBtn = document.createElement("button");
+        addTimerBtn.className = "btn btn-ghost btn-icon";
+        addTimerBtn.textContent = "+";
+        addTimerBtn.title = "Добавить таймер в эту секцию";
+        addTimerBtn.onclick = () => openTimerModal(section.id);
+
+        const delSectionBtn = document.createElement("button");
+        delSectionBtn.className = "btn btn-danger btn-icon";
+        delSectionBtn.textContent = "✕";
+        delSectionBtn.title = "Удалить секцию";
+        delSectionBtn.onclick = () => deleteSection(section.id);
+
+        rightEl.appendChild(selectBtn);
+        rightEl.appendChild(addTimerBtn);
+        if (sections.length > 1) rightEl.appendChild(delSectionBtn);
+
+        headerEl.appendChild(leftEl);
+        headerEl.appendChild(rightEl);
+
+        const timersListEl = document.createElement("div");
+        timersListEl.className = "timers-list";
+
+        section.timers.forEach((timer) => {
+          const rowEl = document.createElement("div");
+          rowEl.className = "timer-row";
+
+          // ИКОНКА
+          const iconWrapper = document.createElement("div");
+          iconWrapper.className = "timer-icon-wrapper";
+          const img = document.createElement("img");
+          img.alt = timer.name || "icon";
+          img.src = timer.iconUrl || BOSS_ICONS.kingBeetle;
+          iconWrapper.appendChild(img);
+
+          const mainEl = document.createElement("div");
+          mainEl.className = "timer-main";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "timer-name";
+          nameEl.textContent = timer.name || "Без названия";
+
+          const badge = document.createElement("span");
+          badge.className = timer.isCyclic ? "badge-cyclic" : "badge-once";
+          badge.textContent = timer.isCyclic ? "Цикличный" : "Один раз";
+          nameEl.appendChild(badge);
+
+          const descEl = document.createElement("div");
+          descEl.className = "timer-desc";
+          descEl.textContent = timer.description || "Без описания";
+
+          mainEl.appendChild(nameEl);
+          mainEl.appendChild(descEl);
+
+          const countdownEl = document.createElement("div");
+          countdownEl.className = "timer-countdown";
+          countdownEl.id = "timer-countdown-" + timer.id;
+
+          const statusEl = document.createElement("div");
+          statusEl.className = "timer-status";
+          statusEl.id = "timer-status-" + timer.id;
+
+          const actionsEl = document.createElement("div");
+          actionsEl.className = "timer-actions";
+
+          const settingsBtn = document.createElement("button");
+          settingsBtn.className = "btn btn-ghost btn-icon";
+          settingsBtn.textContent = "⚙";
+          settingsBtn.title = "Настройки иконки и звуков";
+          settingsBtn.onclick = () => openTimerSettings(section.id, timer.id);
+
+          const resetBtn = document.createElement("button");
+          resetBtn.className = "btn btn-ghost btn-icon";
+          resetBtn.textContent = "⟳";
+          resetBtn.title = "Сбросить/перезапустить таймер";
+          resetBtn.onclick = () => resetTimer(section.id, timer.id);
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.className = "btn btn-danger btn-icon";
+          deleteBtn.textContent = "Удалить";
+          deleteBtn.onclick = () => deleteTimer(section.id, timer.id);
+
+          actionsEl.appendChild(settingsBtn);
+          actionsEl.appendChild(resetBtn);
+          actionsEl.appendChild(deleteBtn);
+
+          const rightCol = document.createElement("div");
+          rightCol.style.display = "flex";
+          rightCol.style.flexDirection = "column";
+          rightCol.style.alignItems = "flex-end";
+          rightCol.appendChild(statusEl);
+          rightCol.appendChild(actionsEl);
+
+          rowEl.appendChild(iconWrapper);
+          rowEl.appendChild(mainEl);
+          rowEl.appendChild(countdownEl);
+          rowEl.appendChild(rightCol);
+
+          timersListEl.appendChild(rowEl);
+        });
+
+        sectionEl.appendChild(headerEl);
+        sectionEl.appendChild(timersListEl);
+
+        sectionsContainer.appendChild(sectionEl);
+      });
+
+      fillTimerModalSectionSelect();
+    }
+
+    function fillTimerModalSectionSelect() {
+      timerSectionSelect.innerHTML = "";
+      sections.forEach((section) => {
+        const opt = document.createElement("option");
+        opt.value = section.id;
+        opt.textContent = section.name;
+        if (section.id === selectedSectionId) opt.selected = true;
+        timerSectionSelect.appendChild(opt);
+      });
+    }
+
+    /*********** ОПЕРАЦИИ С СЕКЦИЯМИ/ТАЙМЕРАМИ ***********/
+    function addSection() {
+      const name = prompt("Название секции:", "Новая секция");
+      if (!name) return;
+      const newSection = {
+        id: generateId(),
+        name,
+        createdAt: Date.now(),
+        timers: []
+      };
+      sections.push(newSection);
+      selectedSectionId = newSection.id;
+      saveAll();
+      renderSections();
+    }
+
+    function deleteSection(sectionId) {
+      if (!confirm("Удалить секцию вместе со всеми её таймерами?")) return;
+      sections = sections.filter((s) => s.id !== sectionId);
+      if (sections.length === 0) {
+        const defaultSection = {
+          id: generateId(),
+          name: "Основной",
+          createdAt: Date.now(),
+          timers: []
+        };
+        sections.push(defaultSection);
+        selectedSectionId = defaultSection.id;
+      } else if (selectedSectionId === sectionId) {
+        selectedSectionId = sections[0].id;
+      }
+      saveAll();
+      renderSections();
+    }
+
+    function addTimerToSection(sectionId, timerData) {
+      const section = sections.find((s) => s.id === sectionId);
+      if (!section) return;
+
+      const now = Date.now();
+      const durationMs = timerData.durationMs;
+      const newTimer = {
+        id: generateId(),
+        name: timerData.name || "Таймер",
+        description: timerData.description || "",
+        durationMs,
+        isCyclic: timerData.isCyclic,
+        startedAt: now,
+        targetTime: now + durationMs,
+        iconUrl: timerData.iconUrl || BOSS_ICONS.kingBeetle,
+        startSoundSrc: timerData.startSoundSrc || null,
+        endSoundSrc: timerData.endSoundSrc || null
+      };
+
+      // проигрываем стартовый звук при создании, если есть
+      if (newTimer.startSoundSrc) {
+        playSound(newTimer.startSoundSrc);
+      }
+
+      section.timers.push(newTimer);
+      saveAll();
+      renderSections();
+      updateAllTimersUI();
+    }
+
+    function deleteTimer(sectionId, timerId) {
+      const section = sections.find((s) => s.id === sectionId);
+      if (!section) return;
+      section.timers = section.timers.filter((t) => t.id !== timerId);
+      saveAll();
+      renderSections();
+    }
+
+    function resetTimer(sectionId, timerId) {
+      const section = sections.find((s) => s.id === sectionId);
+      if (!section) return;
+      const timer = section.timers.find((t) => t.id === timerId);
+      if (!timer) return;
+      const now = Date.now();
+      timer.startedAt = now;
+      timer.targetTime = now + timer.durationMs;
+      saveAll();
+
+      if (timer.startSoundSrc) {
+        playSound(timer.startSoundSrc);
+      }
+
+      updateAllTimersUI();
+    }
+
+    /*********** ОБНОВЛЕНИЕ ТАЙМЕРОВ ***********/
+    function updateAllTimersUI() {
+      const now = Date.now();
+
+      sections.forEach((section) => {
+        section.timers.forEach((timer) => {
+          const cdEl = document.getElementById("timer-countdown-" + timer.id);
+          const stEl = document.getElementById("timer-status-" + timer.id);
+          if (!cdEl || !stEl) return;
+
+          let remaining = timer.targetTime - now;
+
+          if (remaining <= 0) {
+            // если только что перешёл через 0 — звук
+            if (cdEl.textContent !== "00:00:00" && timer.endSoundSrc) {
+              playSound(timer.endSoundSrc);
+            }
+
+            cdEl.textContent = "00:00:00";
+
+            if (timer.isCyclic) {
+              stEl.textContent = "Цикл завершён — перезапуск...";
+              const cyclesMissed = Math.floor((now - timer.targetTime) / timer.durationMs) + 1;
+              const newTarget = timer.targetTime + timer.durationMs * cyclesMissed;
+              timer.startedAt = newTarget - timer.durationMs;
+              timer.targetTime = newTarget;
+              saveAll();
+            } else {
+              stEl.textContent = "Таймер завершён";
+            }
+          } else {
+            cdEl.textContent = formatDuration(remaining);
+            stEl.textContent = "";
+          }
+        });
+      });
+    }
+
+    setInterval(updateAllTimersUI, 1000);
+
+    /*********** МОДАЛКА НОВОГО ТАЙМЕРА ***********/
+    const timerModalBackdrop = document.getElementById("timerModalBackdrop");
+    const addSectionBtn = document.getElementById("addSectionBtn");
+    const addTimerGlobalBtn = document.getElementById("addTimerGlobalBtn");
+    const closeTimerModalBtn = document.getElementById("closeTimerModalBtn");
+    const cancelTimerModalBtn = document.getElementById("cancelTimerModalBtn");
+    const saveTimerModalBtn = document.getElementById("saveTimerModalBtn");
+
+    const timerNameInput = document.getElementById("timerNameInput");
+    const timerDescriptionInput = document.getElementById("timerDescriptionInput");
+    const timerDaysInput = document.getElementById("timerDaysInput");
+    const timerHoursInput = document.getElementById("timerHoursInput");
+    const timerMinutesInput = document.getElementById("timerMinutesInput");
+    const timerSecondsInput = document.getElementById("timerSecondsInput");
+    const timerIsCyclicInput = document.getElementById("timerIsCyclicInput");
+    const timerIconChooser = document.getElementById("timerIconChooser");
+    const timerCustomIconUrlInput = document.getElementById("timerCustomIconUrlInput");
+
+    let creatingForSectionId = null;
+    let createSelectedIconUrl = null;
+
+    function setupIconChooser(chooserEl, onSelect) {
+      const options = chooserEl.querySelectorAll(".icon-option");
+      options.forEach((opt) => {
+        opt.addEventListener("click", () => {
+          options.forEach((o) => o.classList.remove("selected"));
+          opt.classList.add("selected");
+          const url = opt.getAttribute("data-url");
+          onSelect(url);
+        });
+      });
+    }
+
+    setupIconChooser(timerIconChooser, (url) => {
+      createSelectedIconUrl = url;
+    });
+
+    function openTimerModal(sectionId) {
+      creatingForSectionId = sectionId || selectedSectionId;
+      fillTimerModalSectionSelect();
+      if (creatingForSectionId) {
+        timerSectionSelect.value = creatingForSectionId;
+      }
+
+      timerNameInput.value = "";
+      timerDescriptionInput.value = "";
+      timerDaysInput.value = 0;
+      timerHoursInput.value = 0;
+      timerMinutesInput.value = 0;
+      timerSecondsInput.value = 0;
+      timerIsCyclicInput.checked = false;
+      timerCustomIconUrlInput.value = "";
+      createSelectedIconUrl = null;
+
+      // сброс выбора иконок
+      timerIconChooser
+        .querySelectorAll(".icon-option")
+        .forEach((o) => o.classList.remove("selected"));
+
+      timerModalBackdrop.classList.add("visible");
+    }
+
+    function closeTimerModal() {
+      timerModalBackdrop.classList.remove("visible");
+    }
+
+    addSectionBtn.onclick = addSection;
+    addTimerGlobalBtn.onclick = () => openTimerModal();
+    closeTimerModalBtn.onclick = closeTimerModal;
+    cancelTimerModalBtn.onclick = closeTimerModal;
+
+    timerModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === timerModalBackdrop) closeTimerModal();
+    });
+
+    saveTimerModalBtn.onclick = () => {
+      const name = timerNameInput.value.trim() || "Таймер";
+      const description = timerDescriptionInput.value.trim();
+      const days = parseInt(timerDaysInput.value || "0", 10);
+      const hours = parseInt(timerHoursInput.value || "0", 10);
+      const minutes = parseInt(timerMinutesInput.value || "0", 10);
+      const seconds = parseInt(timerSecondsInput.value || "0", 10);
+
+      const totalMs =
+        ((days * 24 + hours) * 60 + minutes) * 60 * 1000 + seconds * 1000;
+      if (totalMs <= 0) {
+        alert("Укажите положительную длительность таймера.");
+        return;
+      }
+
+      const isCyclic = timerIsCyclicInput.checked;
+      const sectionId = timerSectionSelect.value || creatingForSectionId;
+      if (!sectionId) {
+        alert("Не выбрана секция для таймера.");
+        return;
+      }
+
+      const customIcon = timerCustomIconUrlInput.value.trim();
+      const iconUrl = customIcon || createSelectedIconUrl || BOSS_ICONS.kingBeetle;
+
+      addTimerToSection(sectionId, {
+        name,
+        description,
+        durationMs: totalMs,
+        isCyclic,
+        iconUrl
+      });
+
+      closeTimerModal();
+    };
+
+    /*********** МОДАЛКА НАСТРОЕК ТАЙМЕРА (ИКОНКА + ЗВУКИ) ***********/
+    const timerSettingsBackdrop = document.getElementById("timerSettingsBackdrop");
+    const closeTimerSettingsBtn = document.getElementById("closeTimerSettingsBtn");
+    const cancelTimerSettingsBtn = document.getElementById("cancelTimerSettingsBtn");
+    const saveTimerSettingsBtn = document.getElementById("saveTimerSettingsBtn");
+
+    const timerSettingsIconChooser = document.getElementById("timerSettingsIconChooser");
+    const timerSettingsCustomIconUrl = document.getElementById("timerSettingsCustomIconUrl");
+
+    const timerStartSoundFile = document.getElementById("timerStartSoundFile");
+    const timerStartSoundUrl = document.getElementById("timerStartSoundUrl");
+    const timerEndSoundFile = document.getElementById("timerEndSoundFile");
+    const timerEndSoundUrl = document.getElementById("timerEndSoundUrl");
+
+    let settingsSectionId = null;
+    let settingsTimerId = null;
+    let settingsSelectedIconUrl = null;
+
+    setupIconChooser(timerSettingsIconChooser, (url) => {
+      settingsSelectedIconUrl = url;
+    });
+
+    function openTimerSettings(sectionId, timerId) {
+      settingsSectionId = sectionId;
+      settingsTimerId = timerId;
+
+      const section = sections.find((s) => s.id === sectionId);
+      const timer = section ? section.timers.find((t) => t.id === timerId) : null;
+      if (!timer) return;
+
+      settingsSelectedIconUrl = null;
+      timerSettingsCustomIconUrl.value = timer.iconUrl || "";
+
+      timerSettingsIconChooser
+        .querySelectorAll(".icon-option")
+        .forEach((o) => {
+          o.classList.remove("selected");
+          const url = o.getAttribute("data-url");
+          if (url === timer.iconUrl) {
+            o.classList.add("selected");
+            settingsSelectedIconUrl = url;
+          }
+        });
+
+      timerStartSoundFile.value = "";
+      timerEndSoundFile.value = "";
+      timerStartSoundUrl.value = timer.startSoundSrc || "";
+      timerEndSoundUrl.value = timer.endSoundSrc || "";
+
+      timerSettingsBackdrop.classList.add("visible");
+    }
+
+    function closeTimerSettings() {
+      timerSettingsBackdrop.classList.remove("visible");
+      settingsSectionId = null;
+      settingsTimerId = null;
+    }
+
+    closeTimerSettingsBtn.onclick = closeTimerSettings;
+    cancelTimerSettingsBtn.onclick = closeTimerSettings;
+
+    timerSettingsBackdrop.addEventListener("click", (e) => {
+      if (e.target === timerSettingsBackdrop) closeTimerSettings();
+    });
+
+    // обработка файлов звука — создаём objectURL
+    timerStartSoundFile.addEventListener("change", () => {
+      const file = timerStartSoundFile.files[0];
+      if (file) {
+        const url = URL.createObjectURL(file);
+        timerStartSoundUrl.value = url;
+      }
+    });
+
+    timerEndSoundFile.addEventListener("change", () => {
+      const file = timerEndSoundFile.files[0];
+      if (file) {
+        const url = URL.createObjectURL(file);
+        timerEndSoundUrl.value = url;
+      }
+    });
+
+    saveTimerSettingsBtn.onclick = () => {
+      if (!settingsSectionId || !settingsTimerId) {
+        closeTimerSettings();
+        return;
+      }
+
+      const section = sections.find((s) => s.id === settingsSectionId);
+      const timer = section ? section.timers.find((t) => t.id === settingsTimerId) : null;
+      if (!timer) {
+        closeTimerSettings();
+        return;
+      }
+
+      const customIcon = timerSettingsCustomIconUrl.value.trim();
+      if (customIcon) {
+        timer.iconUrl = customIcon;
+      } else if (settingsSelectedIconUrl) {
+        timer.iconUrl = settingsSelectedIconUrl;
+      }
+
+      timer.startSoundSrc = timerStartSoundUrl.value.trim() || null;
+      timer.endSoundSrc = timerEndSoundUrl.value.trim() || null;
+
+      saveAll();
+      renderSections();
+      closeTimerSettings();
+    };
+
+    /*********** ГРИБНОЙ ТАЙМЕР ***********/
+    const mushroomMainCountdown = document.getElementById("mushroomMainCountdown");
+    const mushroomNextSpawnText = document.getElementById("mushroomNextSpawnText");
+
+    function syncMushroomUI() {
+      document.getElementById("mushroomPreAlertEnabled").checked =
+        mushroomSettings.preAlertEnabled;
+      document.getElementById("mushroomPreAlertMinutes").value =
+        mushroomSettings.preAlertMinutes;
+      document.getElementById("mushroomPreAlertSeconds").value =
+        mushroomSettings.preAlertSeconds;
+    }
+
+    function loadMushroomSounds() {
+      if (mushroomSettings.spawnSoundSrc) {
+        mushroomSpawnAudio = new Audio(mushroomSettings.spawnSoundSrc);
+        mushroomSpawnAudio.volume = mushroomSettings.spawnSoundVolume ?? 1;
+      } else {
+        mushroomSpawnAudio = null;
+      }
+
+      if (mushroomSettings.preAlertSoundSrc) {
+        mushroomPreAlertAudio = new Audio(mushroomSettings.preAlertSoundSrc);
+        mushroomPreAlertAudio.volume = mushroomSettings.preAlertSoundVolume ?? 1;
+      } else {
+        mushroomPreAlertAudio = null;
+      }
+    }
+
+    function playMushroomSpawnSound() {
+      if (!mushroomSpawnAudio) return;
+      try {
+        mushroomSpawnAudio.currentTime = 0;
+        mushroomSpawnAudio.play();
+      } catch (e) {
+        console.error("Не удалось проиграть звук спавна гриба", e);
+      }
+    }
+
+    function playMushroomPreAlertSound() {
+      if (!mushroomPreAlertAudio) return;
+      try {
+        mushroomPreAlertAudio.currentTime = 0;
+        mushroomPreAlertAudio.play();
+      } catch (e) {
+        console.error("Не удалось проиграть звук предварительного оповещения", e);
+      }
+    }
+
+    function updateMushroomTimer() {
+      const now = new Date();
+      const { nextSpawnTime, timeUntilMs } = getNextMushroomSpawn(now);
+
+      mushroomMainCountdown.textContent = formatDuration(timeUntilMs);
+      const hh = String(nextSpawnTime.getHours()).padStart(2, "0");
+      const mm = String(nextSpawnTime.getMinutes()).padStart(2, "0");
+      mushroomNextSpawnText.textContent =
+        "Следующий спавн примерно в " + hh + ":" + mm + " (по системному времени).";
+
+      const preAlertOffsetMs =
+        (mushroomSettings.preAlertMinutes * 60 + mushroomSettings.preAlertSeconds) * 1000;
+
+      if (
+        mushroomSettings.preAlertEnabled &&
+        mushroomSettings.preAlertSoundSrc &&
+        preAlertOffsetMs > 0
+      ) {
+        const spawnKey = nextSpawnTime.getTime();
+        if (preAlertPlayedForSpawnTs !== spawnKey) {
+          if (
+            timeUntilMs <= preAlertOffsetMs &&
+            (lastTimeUntilSpawnMs == null ||
+              lastTimeUntilSpawnMs > preAlertOffsetMs)
+          ) {
+            playMushroomPreAlertSound();
+            preAlertPlayedForSpawnTs = spawnKey;
+          }
+        }
+      }
+
+      if (mushroomSettings.spawnSoundSrc) {
+        if (
+          timeUntilMs <= 0 &&
+          (lastTimeUntilSpawnMs == null || lastTimeUntilSpawnMs > 0)
+        ) {
+          playMushroomSpawnSound();
+          preAlertPlayedForSpawnTs = null;
+        }
+      }
+
+      lastTimeUntilSpawnMs = timeUntilMs;
+    }
+
+    setInterval(updateMushroomTimer, 1000);
+
+    /*********** UI НАСТРОЕК ГРИБОВ ***********/
+    const spawnSoundFileInput = document.getElementById(
+      "mushroomSpawnSoundFile"
+    );
+    const spawnSoundUrlInput = document.getElementById("mushroomSpawnSoundUrl");
+
+    const preAlertEnabledInput = document.getElementById(
+      "mushroomPreAlertEnabled"
+    );
+    const preAlertMinutesInput = document.getElementById(
+      "mushroomPreAlertMinutes"
+    );
+    const preAlertSecondsInput = document.getElementById(
+      "mushroomPreAlertSeconds"
+    );
+    const preAlertSoundFileInput = document.getElementById(
+      "mushroomPreAlertSoundFile"
+    );
+    const preAlertSoundUrlInput = document.getElementById(
+      "mushroomPreAlertSoundUrl"
+    );
+
+    spawnSoundFileInput.addEventListener("change", () => {
+      const file = spawnSoundFileInput.files[0];
+      if (file) {
+        const url = URL.createObjectURL(file);
+        mushroomSettings.spawnSoundSrc = url;
+        spawnSoundUrlInput.value = "";
+        loadMushroomSounds();
+        saveMushroomSettings();
+      }
+    });
+
+    spawnSoundUrlInput.addEventListener("change", () => {
+      const url = spawnSoundUrlInput.value.trim();
+      if (url) {
+        mushroomSettings.spawnSoundSrc = url;
+        spawnSoundFileInput.value = "";
+        loadMushroomSounds();
+        saveMushroomSettings();
+      }
+    });
+
+    preAlertEnabledInput.addEventListener("change", () => {
+      mushroomSettings.preAlertEnabled = preAlertEnabledInput.checked;
+      saveMushroomSettings();
+    });
+
+    preAlertMinutesInput.addEventListener("change", () => {
+      let v = parseInt(preAlertMinutesInput.value || "0", 10);
+      if (v < 0) v = 0;
+      mushroomSettings.preAlertMinutes = v;
+      preAlertMinutesInput.value = v;
+      saveMushroomSettings();
+    });
+
+    preAlertSecondsInput.addEventListener("change", () => {
+      let v = parseInt(preAlertSecondsInput.value || "0", 10);
+      if (v < 0) v = 0;
+      if (v > 59) v = 59;
+      mushroomSettings.preAlertSeconds = v;
+      preAlertSecondsInput.value = v;
+      saveMushroomSettings();
+    });
+
+    preAlertSoundFileInput.addEventListener("change", () => {
+      const file = preAlertSoundFileInput.files[0];
+      if (file) {
+        const url = URL.createObjectURL(file);
+        mushroomSettings.preAlertSoundSrc = url;
+        preAlertSoundUrlInput.value = "";
+        loadMushroomSounds();
+        saveMushroomSettings();
+      }
+    });
+
+    preAlertSoundUrlInput.addEventListener("change", () => {
+      const url = preAlertSoundUrlInput.value.trim();
+      if (url) {
+        mushroomSettings.preAlertSoundSrc = url;
+        preAlertSoundFileInput.value = "";
+        loadMushroomSounds();
+        saveMushroomSettings();
+      }
+    });
+
+    /*********** ИНИЦИАЛИЗАЦИЯ ***********/
+    loadAll();
+    renderSections();
+    updateAllTimersUI();
+    updateMushroomTimer();
+  </script>
+</body>
+</html>
